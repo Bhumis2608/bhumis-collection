@@ -2396,5 +2396,25 @@ syncFromCloud();
   });
 })();
 </script>
+  body:not(.admin-logged-in) [data-admin-only="true"],
+body:not(.admin-logged-in) #customerSendInvoiceBtn,
+body:not(.admin-logged-in) #customerInvoiceBtn {
+  display: none !important;
+}
+<script>
+(function () {
+  const origOpen = window.open.bind(window);
+  window.open = function (url, target, features) {
+    const isAdmin = document.body.classList.contains("admin-logged-in");
+    const isWa = typeof url === "string" && (url.includes("wa.me") || url.includes("whatsapp.com"));
+    if (isWa && !isAdmin) {
+      console.warn("Blocked customer-side WhatsApp invoice auto-open.");
+      return null;
+    }
+    return origOpen(url, target, features);
+  };
+})();
+</script>
+
 
 </body></html>
