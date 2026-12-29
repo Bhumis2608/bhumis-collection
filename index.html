@@ -2480,5 +2480,21 @@ async function fetchOrdersFromFirebase() {
   window.placeOrder = wrappedPlaceOrder;
 })();
 </script>
+  (function autoSyncBhumisOrders() {
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    origSetItem(key, value);
+    if (key === "bhumisOrders") {
+      try {
+        const orders = JSON.parse(value || "[]");
+        const last = Array.isArray(orders) ? orders[orders.length - 1] : null;
+        if (last && typeof syncOrderToFirebase === "function") {
+          syncOrderToFirebase(last).catch(console.error);
+        }
+      } catch (_) {}
+    }
+  };
+})();
+
 
 </body></html>
